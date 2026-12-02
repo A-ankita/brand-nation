@@ -1,4 +1,29 @@
-<!doctype html><html lang="en"><head><!-- Google tag (gtag.js) -->
+<!doctype html><html lang="en"><head>
+<!-- OpenAI Measurement Pixel -->
+<script>
+function initOpenAIPixel() {
+  (function (w, d, s, u) {
+    if (w.oaiq) return;
+    var q = function () {
+      q.q.push(arguments);
+    };
+    q.q = [];
+    w.oaiq = q;
+    var js = d.createElement(s);
+    js.async = true;
+    js.src = u;
+    var f = d.getElementsByTagName(s)[0];
+    f.parentNode.insertBefore(js, f);
+  })(window, document, "script",
+    "https://bzrcdn.openai.com/sdk/oaiq.min.js");
+
+  oaiq("init", {
+    pixelId: "Nm84DaKwKNkrhfofdpN91e"
+  });
+}
+</script>
+<!-- End OpenAI Measurement Pixel -->
+<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-K8YNMJTCJ7"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
