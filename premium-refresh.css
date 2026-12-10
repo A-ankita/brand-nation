@@ -37,3 +37,6 @@ h2{font-size:clamp(30px,3.2vw,46px);letter-spacing:-.025em}
 footer{background:#242822}
 a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #b79b6e;outline-offset:3px}
 @media(max-width:750px){header{gap:12px}.hero{min-height:500px;padding:56px 6%;gap:28px}.hero h1{font-size:clamp(42px,10vw,58px)}.hero-brand{max-width:200px}.categories{grid-template-columns:repeat(2,minmax(0,1fr))}.cat{padding:30px 8px;font-size:19px}section{padding:55px 5%}.grid{grid-template-columns:1fr}.photo{height:340px}}
+
+/* Phase 1: compact mobile catalogue, with accessible controls and narrow-screen fallback. */
+@media(min-width:360px) and (max-width:750px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product{min-width:0;overflow-wrap:anywhere}.product .info{padding:10px}.product h3{font-size:16px;line-height:1.3}.product .photo{height:clamp(140px,43vw,280px)}.product select,.product textarea,.product .pill{width:100%;max-width:100%;box-sizing:border-box;font-size:13px}.product .pill{min-height:44px;white-space:normal;letter-spacing:0;padding:10px 5px}.product .bn-gallery{gap:3px}.product .bn-gallery-prev,.product .bn-gallery-next{flex-basis:24px}.product .bn-gallery .thumbs .bn-thumb{width:48px;height:60px;flex-basis:48px}.product .bn-view-photo{white-space:normal}.product .enquiry-note{min-height:70px}}
