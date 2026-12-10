@@ -240,14 +240,18 @@ const categoryTiles=document.getElementById('categoryTiles');
 function drawCategoryTiles(){categoryNames.sort((a,b)=>a==='All Products'?-1:b==='All Products'?1:categoryOrder.indexOf(a)===-1?1:categoryOrder.indexOf(b)===-1?-1:categoryOrder.indexOf(a)-categoryOrder.indexOf(b));categoryTiles.innerHTML=categoryNames.map((name,i)=>`<a class="cat${i===0?' active':''}" href="#shop" data-category="${escapeHtml(name)}" aria-current="${i===0?'true':'false'}">${escapeHtml(name)}<small>${i===0?'VIEW ALL':'EXPLORE'}</small></a>`).join('');}
 let selectedCategory='All Products';
 let query='',stock='all',sort='featured';
+const enquiryDrafts=new Map();
+function saveEnquiryDrafts(){document.querySelectorAll('#products article[data-product-key]').forEach(card=>{const size=card.querySelector('select[id^="size"]'),note=card.querySelector('textarea[id^="note"]');enquiryDrafts.set(card.dataset.productKey,{size:size?.value||'',note:note?.value||''});});}
+function restoreEnquiryDrafts(){document.querySelectorAll('#products article[data-product-key]').forEach(card=>{const draft=enquiryDrafts.get(card.dataset.productKey);if(!draft)return;const size=card.querySelector('select[id^="size"]'),note=card.querySelector('textarea[id^="note"]');if(size&&Array.from(size.options).some(o=>o.value===draft.size))size.value=draft.size;if(note)note.value=draft.note;});}
 const ds=document.getElementById('bn-search'),dc=document.getElementById('bn-category'),da=document.getElementById('bn-stock'),dt=document.getElementById('bn-sort');
 function discoveryCategory(p){return normalizedCategory(correctedCategory(p.name,p.type));}
 function discoverySelect(items,category,q,status,order){
- const terms=q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const normalizeSearch=v=>String(v||'').toLowerCase().replace(/[\u2010-\u2015_-]/g,' ').replace(/\s+/g,' ').trim();
+ const terms=normalizeSearch(q).split(' ').filter(Boolean);
  return items.map((p,i)=>({p,i})).filter(({p})=>p.availability!=='hidden')
  .filter(({p})=>category==='All Products'||discoveryCategory(p)===normalizedCategory(category))
  .filter(({p})=>status==='all'||(p.availability==='available'||p.availability==='out_of_stock'?p.availability:'enquire')===status)
- .filter(({p})=>terms.every(t=>[p.name,p.type,discoveryCategory(p),p.id,p.color,p.colors].join(' ').toLowerCase().includes(t)))
+ .filter(({p})=>terms.every(t=>normalizeSearch([p.name,p.type,discoveryCategory(p),p.id,p.color,p.colors].join(' ')).includes(t)))
  .sort((a,b)=>order==='az'||order==='za'?(order==='az'?1:-1)*String(a.p.name||'').localeCompare(String(b.p.name||''),undefined,{numeric:true,sensitivity:'base'})||a.i-b.i:categoryRank(a.p)-categoryRank(b.p)||a.i-b.i);
 }
 function discoverySync(){const names=[...new Set(['All Products',...categoryNames,...products.filter(p=>p.availability!=='hidden').map(discoveryCategory),selectedCategory])];dc.innerHTML=names.map(n=>'<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+'</option>').join('');dc.value=selectedCategory;categoryTiles.querySelectorAll('[data-category]').forEach(el=>{const active=el.dataset.category===selectedCategory;el.classList.toggle('active',active);el.setAttribute('aria-current',String(active));});}
@@ -264,7 +268,7 @@ function productSeoDescription(p){
  return 'Explore '+name+' in our '+category+' collection at Brand Nation, Noida. Check available sizes, colours and stock, or enquire on WhatsApp.'+suffix;
 }
 function renderProducts() {
-  discoverySync();const selected=discoverySelect(products,selectedCategory,query,stock,sort);document.getElementById('bn-results').textContent=selected.length+' product'+(selected.length===1?'':'s')+' found';
+  saveEnquiryDrafts();discoverySync();const selected=discoverySelect(products,selectedCategory,query,stock,sort);document.getElementById('bn-results').textContent=selected.length+' product'+(selected.length===1?'':'s')+' found';
 
   document.getElementById('collectionTitle').textContent =
     selectedCategory;
@@ -328,7 +332,7 @@ function renderProducts() {
         : p.image ? '<button type="button" class="bn-view-photo">VIEW LARGE PHOTO ⤢</button>' : '';
 
       return `
-        <article class="product">
+        <article class="product" data-product-key="${escapeHtml(p.id)}">
           <div class="photo"
             style="background:${p.bg || '#f4f1eb'}">
             ${photoHtml}
@@ -370,6 +374,7 @@ function renderProducts() {
         </article>
       `;
     }).join('') || '<p class="muted" role="status" style="grid-column:1/-1;text-align:center;padding:32px 12px">No products match your search or filters. Try clearing filters or enquire on WhatsApp.</p>';
+  restoreEnquiryDrafts();
 }
 
 categoryTiles.addEventListener('click', event => {
@@ -395,6 +400,7 @@ setInterval(syncDriveCatalogue, 5 * 60 * 1000);
 
 function order(i) {
   const p = products[i];
+  if(!p||p.availability==='hidden')return;
   const size = document.getElementById('size' + i)?.value || '';
   const note = document.getElementById('note' + i)?.value.trim() || '';
 
