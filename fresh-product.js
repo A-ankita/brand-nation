@@ -16,6 +16,12 @@ const requestedId=new URLSearchParams(location.search).get('driveId');
 if(requestedId && /^[a-zA-Z0-9_-]{10,}$/.test(requestedId)){$('main-photo').src=(window.brandNationImage?window.brandNationImage(requestedId,900):'https://drive.google.com/thumbnail?id='+encodeURIComponent(requestedId)+'&sz=w900');}
 $('name').textContent=target;document.title=target+' | Brand Nation';
 $('message').textContent='Checking the live Brand Nation catalogue…';
+$('enquiry').addEventListener('submit',e=>{
+ e.preventDefault();
+ const size=$('size').value, note=$('note').value.trim();
+ const msg='Hi Brand Nation, I am interested in '+target+'.\nPreferred size: '+(size||'Please advise')+(note?'\nMessage: '+note:'')+'\nPlease confirm price, colours, availability and how to order.\nProduct: '+location.href;
+ window.open('https://wa.me/918130687619?text='+encodeURIComponent(msg),'_blank','noopener');
+});
 if(!url){$('message').textContent='Catalogue connection unavailable. Please enquire on WhatsApp.';return;}
 const cb='brandNationDetailCallback';
 $('main-photo').addEventListener('error',()=>{$('message').textContent='Product photo could not be loaded. Please enquire on WhatsApp.';});
@@ -45,10 +51,5 @@ window[cb]=function(data){
 script.onerror=()=>finish('Catalogue could not load. Please enquire on WhatsApp.');
 script.src=url+(url.includes('?')?'&':'?')+'callback='+cb+'&t='+Date.now();
 document.head.appendChild(script);
-$('enquiry').addEventListener('submit',e=>{
- e.preventDefault();
- const size=$('size').value, note=$('note').value.trim();
- const msg='Hi Brand Nation, I am interested in '+target+'.\nPreferred size: '+(size||'Please advise')+(note?'\nMessage: '+note:'')+'\nPlease confirm price, colours, availability and how to order.\nProduct: '+location.href;
- window.open('https://wa.me/918130687619?text='+encodeURIComponent(msg),'_blank','noopener');
-});
+
 })();
